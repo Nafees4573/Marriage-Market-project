@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marriage-market matching: equilibrium scenario demo</title>
+<style>
+:root{--ink:#203247;--blue:#174a70;--light:#edf4f8;--warn:#fff5df}body{margin:0;background:var(--light);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:900px;margin:2rem auto;padding:2rem;background:#fff;border-radius:12px;box-shadow:0 4px 20px #0001}h1,h2{color:var(--blue)}.warning{padding:1rem;background:var(--warn);border-left:4px solid #b7791f}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}.control{padding:1rem;background:#f7fafc;border:1px solid #dce5eb;border-radius:8px}label{display:block;font-weight:650;margin-bottom:.5rem}input{width:100%}.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem;margin-top:1rem}.metric{padding:1rem;border-radius:8px;background:#eaf3f9}.metric strong{display:block;font-size:1.35rem;color:var(--blue)}small{color:#536779}code{background:#f0f3f5;padding:.1rem .25rem;border-radius:3px}footer{margin-top:2rem;color:#596b78;font-size:.9rem}@media print{body{background:#fff}main{box-shadow:none;margin:0;max-width:none}}
+</style>
+</head>
+<body><main>
+<h1>Marriage-market matching: equilibrium scenario demo</h1>
+<p class="warning"><strong>Important:</strong> This interactive page is an illustrative toy model, not an empirically estimated general-equilibrium model, a real 2026 forecast, or evidence that AI causes better outcomes. Default numbers are hypothetical. It uses aggregate counts only and must not rank or evaluate individuals.</p>
+<p>The calculator imposes a simple capped matching function. The number of matches cannot exceed the smaller aggregate side. The AI slider changes an assumed search-access parameter; its effect is chosen by the user, not estimated from data. This does not model preferences, marriage payments, bargaining, legal status, welfare distribution, or equilibrium feedback across markets.</p>
+<section class="grid" aria-label="Scenario inputs">
+<div class="control"><label for="a">Hypothetical aggregate supply: side A <span id="aText"></span></label><input id="a" type="number" min="0" step="1000" value="100000"></div>
+<div class="control"><label for="b">Hypothetical aggregate supply: side B <span id="bText"></span></label><input id="b" type="number" min="0" step="1000" value="95000"></div>
+<div class="control"><label for="eff">Toy search-efficiency parameter <span id="effText"></span></label><input id="eff" type="number" min="0" step="0.000001" value="0.00002"></div>
+<div class="control"><label for="lift">Assumed AI search-access lift <span id="liftText"></span></label><input id="lift" type="range" min="0" max="1" step="0.01" value="0.15"></div>
+</section>
+<h2>Scenario outcomes</h2><div class="results" aria-live="polite">
+<div class="metric">Baseline matches<strong id="baseMatches">—</strong><small>AI access index = 0</small></div>
+<div class="metric">Hypothetical AI matches<strong id="aiMatches">—</strong><small>AI access index = 1</small></div>
+<div class="metric">Difference in toy scenarios<strong id="delta">—</strong><small>Not a causal estimate</small></div>
+<div class="metric">Unmatched on side A (AI case)<strong id="unA">—</strong><small>Aggregate model output</small></div>
+<div class="metric">Unmatched on side B (AI case)<strong id="unB">—</strong><small>Aggregate model output</small></div>
+<div class="metric">Match rate, smaller side (AI case)<strong id="rate">—</strong><small>Not a welfare measure</small></div>
+</div>
+<h2>Model used</h2><p><code>M = min(S_A,S_B) × [1 − exp(−κ × (1 + λa) × max(S_A,S_B))]</code>, where <code>S_A</code> and <code>S_B</code> are hypothetical aggregate supplies; <code>κ</code> is an arbitrary search-efficiency parameter; <code>λ</code> is the assumed AI lift; and <code>a</code> is an AI-access scenario index. It is intentionally stylized and has no fitted parameters.</p>
+<p>Python counterpart: <code>scripts/matching_equilibrium_demo.py</code>. Run from repository root with <code>python scripts/matching_equilibrium_demo.py --help</code>. This HTML calculation is client-side and does not send inputs anywhere.</p>
+<footer>Research/teaching demonstration. Use documented, lawful, privacy-protected aggregate data and validate a defensible model before making substantive claims. Statistical significance, market clearing in this toy function, and increased match counts do not establish social stability, fairness, consent, or improved relationship outcomes.</footer>
+</main>
+<script>
+const ids=['a','b','eff','lift'];
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+function calc(){
+ const A=Math.max(0,Number(document.getElementById('a').value)||0);
+ const B=Math.max(0,Number(document.getElementById('b').value)||0);
+ const k=Math.max(0,Number(document.getElementById('eff').value)||0);
+ const l=Math.max(0,Number(document.getElementById('lift').value)||0);
+ const smaller=Math.min(A,B), larger=Math.max(A,B);
+ const matches=access=>smaller*(1-Math.exp(-k*(1+l*access)*larger));
+ const base=matches(0), ai=matches(1);
+ document.getElementById('aText').textContent='('+fmt(A)+')';
+ document.getElementById('bText').textContent='('+fmt(B)+')';
+ document.getElementById('effText').textContent='('+k+')';
+ document.getElementById('liftText').textContent='('+l.toFixed(2)+')';
+ document.getElementById('baseMatches').textContent=fmt(base);
+ document.getElementById('aiMatches').textContent=fmt(ai);
+ document.getElementById('delta').textContent=fmt(ai-base);
+ document.getElementById('unA').textContent=fmt(A-ai);
+ document.getElementById('unB').textContent=fmt(B-ai);
+ document.getElementById('rate').textContent=(smaller?fmt(ai/smaller*100)+'%':'0%');
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',calc));calc();
+</script></body></html>
