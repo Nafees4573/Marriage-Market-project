@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlist{nosep}
+\title{A Two-Sided Marriage-Market Equilibrium Framework\\[0.4em]\large Mathematical presentation for the Marriage Market Forecasting 2026 project}
+\author{PhD Research Framework}
+\date{2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note presents an aggregate two-sided assignment model as a theoretical framework for studying marriage-market composition, matching, and hypothetical AI-assisted search. It defines feasible match allocations, net match surplus, market-clearing constraints, equilibrium transfers, and a demographic cohort transition. An AI parameter enters only as a transparent scenario shifter in match surplus; it is not estimated from data and has no causal interpretation. This is a framework for future empirical work, not a calibrated general-equilibrium forecast for India or any other population. The repository's simple scenario code is only an illustrative calculator and does not solve or estimate this assignment model.
+\end{abstract}
+
+\section{Scope and notation}
+Let $I$ and $J$ be finite sets of aggregate types on two sides of a defined marriage market. A type may index an ethically and substantively justified combination of age cohort, geography, or other characteristics. It must not be interpreted as a score of individual worth. Let $n_i^A\geq 0$ and $n_j^B\geq 0$ denote the corresponding numbers of eligible participants in a period. These quantities must be constructed from appropriate demographic data and consistent definitions.
+
+For each pair $(i,j)$, let $s_{ij}(\theta)$ be the total transferable match surplus relative to remaining unmatched, under primitives $\theta$. Outside options are normalized into this net surplus. The model assumes transferable utility for the allocation problem; that is a strong modeling assumption, not a claim that actual family members share preferences or that utility is literally transferable. If intrahousehold bargaining, non-transferable utility, consent constraints, or care responsibilities are central, the model must be extended rather than interpreting transfers as a complete welfare measure.
+
+Let $\mu_{ij}\geq 0$ be the mass of type-$i$ and type-$j$ matches. The model is aggregate and does not identify a particular person's partner.
+
+\section{Static assignment equilibrium}
+A feasible match allocation satisfies the two sides' capacity constraints:
+\begin{align}
+  \sum_{j\in J}\mu_{ij} &\leq n_i^A && \forall i\in I,\\
+  \sum_{i\in I}\mu_{ij} &\leq n_j^B && \forall j\in J,\\
+  \mu_{ij}&\geq 0 && \forall (i,j)\in I\times J.
+\end{align}
+Under transferable utility and transferable aggregate surplus, an efficient assignment solves the linear program
+\begin{equation}
+  \max_{\mu\geq 0}\quad \sum_{i\in I}\sum_{j\in J}s_{ij}(\theta)\mu_{ij}
+  \quad\text{subject to the capacity constraints above.}
+  \label{eq:planner}
+\end{equation}
+The dual problem is
+\begin{equation}
+  \min_{a,b}\quad \sum_{i\in I}n_i^A a_i+\sum_{j\in J}n_j^B b_j
+  \quad\text{such that}\quad a_i+b_j\geq s_{ij}(\theta),\quad a_i,b_j\geq 0.
+  \label{eq:dual}
+\end{equation}
+Here $a_i$ and $b_j$ are equilibrium shadow values (gains relative to the outside option) for each type, not observed dowry amounts or estimates of individual bargaining power. Complementary slackness implies
+\begin{align}
+  \mu_{ij}>0 &\implies a_i+b_j=s_{ij}(\theta),\\
+  n_i^A-\sum_j\mu_{ij}>0 &\implies a_i=0,\\
+  n_j^B-\sum_i\mu_{ij}>0 &\implies b_j=0.
+\end{align}
+This assignment equilibrium clears feasible matches subject to the available type masses. It is not, by itself, a full macroeconomic general-equilibrium model with goods, labor, credit, or marriage-payment markets. Those markets would need explicit agents, constraints, prices, and clearing equations.
+
+\section{Search and hypothetical AI scenario}
+To represent search technology as a scenario, write
+\begin{equation}
+ s_{ij}(\theta,A)=s_{ij}^{0}(\theta)+\gamma_{ij}A,
+ \qquad A\in[0,1],
+ \label{eq:ai}
+\end{equation}
+where $A$ is a hypothetical access/exposure index and $\gamma_{ij}$ is an assumed scenario effect on the net surplus available to type pair $(i,j)$. Neither $A$ nor $\gamma_{ij}$ is estimated by this note. A real application would have to distinguish access to a platform, exposure to a recommendation, ranking design, user choice, and actual match outcomes. It would also have to address selection into platforms, privacy, consent, distributional impacts, and the possibility that recommendation systems reproduce existing inequalities.
+
+Solving \eqref{eq:planner} at $A=0$ and at a specified alternative $A$ gives two model scenarios. The difference in optimized surplus is a comparative-static result conditional on assumed primitives; it is not a causal effect of AI. A higher total surplus does not imply that every group benefits, that a match is consensual or durable, or that social welfare has increased. Report type-level outcomes and distribution, not just the aggregate objective.
+
+\section{Demographic cohort dynamics}
+A forecasting application needs a separate demographic block. For side $g\in\{A,B\}$, type $k$, and year $t$, an accounting identity may be written as
+\begin{equation}
+ n^{g}_{k,t+1}=\sum_{h\in K_g} n^{g}_{h,t}P^{g}_{hk,t}+m^{g}_{k,t},
+ \label{eq:cohort}
+\end{equation}
+where $P^g_{hk,t}$ is a documented transition rate (ageing or other cohort reclassification) and $m^g_{k,t}$ is net entry through migration, eligibility changes, or other explicitly defined population flows. Fertility contributes to future cohort sizes through a separately specified birth process; it does not mechanically map into current marriage counts. A practical model must state how sex, age, marriage eligibility, mortality, migration, and geography are defined and measured. Do not infer a future marriage squeeze from fertility alone.
+
+At each date, the assignment problem is solved using the current type masses $n_t$ and surplus primitives $s_t$. A genuine dynamic equilibrium would additionally specify expectations, search/waiting decisions, relationship dissolution, and how past matches affect future state variables. Equation~\eqref{eq:cohort} alone is a population accounting equation, not a behavioral law.
+
+\section{Estimation and validation plan}
+The model is not numerically identified without data and additional structure. An empirical project should:
+\begin{enumerate}
+  \item define the population, geography, period, eligible age groups, and market boundaries;
+  \item document aggregate population counts and their sources, uncertainty, and revisions;
+  \item specify how match surplus or preferences are measured and identify the observed choice sets;
+  \item distinguish observed transfers from total surplus and account for bargaining and selection;
+  \item identify AI exposure separately from platform adoption and recommendation assignment;
+  \item state the identifying assumptions for any causal design, including treatment assignment, exclusion restrictions for instruments, or parallel-trends assumptions for difference-in-differences;
+  \item validate predictions on held-out cohorts/years and report prediction intervals, subgroup errors, sensitivity analyses, and uncertainty in model primitives.
+\end{enumerate}
+A statistically significant parameter is not automatically causal or substantively important. Failure to reject a trend is not proof of stability. Model fit to historical matches alone does not establish welfare validity or predict structural change under a new technology.
+
+\section{Connection to the repository prototype}
+The current Python forecast script estimates a linear trend in aggregate unmarried-adult counts by region and age group. The separate matching-equilibrium demo applies a capped stylized matching function with user-specified parameters. Neither script estimates the assignment model in this note, measures AI effects, or generates an evidence-based 2026 general-equilibrium forecast. The illustrative data are not real demographic observations. Do not combine their outputs into empirical claims without suitable data, estimation, and validation.
+
+\section{Interpretation and safeguards}
+This framework is for aggregate research only. Do not use it to rank individuals, recommend partners, infer compatibility, or optimize dowry or other payments. Use lawful, documented, privacy-protected data; minimize sensitive attributes; assess subgroup harms; preserve user autonomy and consent; and obtain appropriate ethics review. Aggregate equilibrium efficiency is not a sufficient criterion for evaluating intimate or family outcomes.
+
+\section{References}
+\begin{itemize}
+  \item Becker, G. S. (1973). “A Theory of Marriage: Part I.” \emph{Journal of Political Economy}, 81(4), 813--846. \url{https://doi.org/10.1086/260084}.
+  \item Choo, E. and Siow, A. (2006). “Who Marries Whom and Why.” \emph{Journal of Political Economy}, 114(1), 175--201. \url{https://doi.org/10.1086/498585}.
+  \item Roth, A. E. and Sotomayor, M. A. O. (1990). \emph{Two-Sided Matching: A Study in Game-Theoretic Modeling and Analysis}. Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511528210}.
+\end{itemize}
+\end{document}
