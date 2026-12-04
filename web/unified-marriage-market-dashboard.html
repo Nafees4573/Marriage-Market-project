@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14263d">
+  <meta name="description" content="Aggregate marriage-market trend dashboard using values supplied in the Nafees research project.">
+  <title>Marriage Market · Aggregate Trend Dashboard</title>
+  <style>
+    :root{--ink:#1d3043;--muted:#607487;--navy:#14263d;--blue:#5265d8;--green:#13866c;--gold:#dda833;--bg:#f2f5f8;--card:#fff;--line:#dce5ec}
+    *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}main{max-width:1180px;margin:auto}
+    header,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px #17324a0a}header{padding:26px;margin-bottom:16px}h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;color:var(--navy);margin:10px 0}h2{font-size:1.15rem;color:var(--navy);margin:0 0 10px}p{margin:8px 0}.muted{color:var(--muted)}.tag{display:inline-block;background:#e9edff;color:#3e4cac;border-radius:20px;padding:5px 10px;font-size:.72rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
+    .notice{margin-top:15px;padding:14px 16px;border-left:5px solid var(--gold);border-radius:6px;background:#fff7df}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{padding:19px;min-width:0}.metric{text-align:center}.metric span{display:block;color:var(--muted);font-size:.77rem;font-weight:750;text-transform:uppercase}.metric strong{display:block;color:var(--blue);font-size:1.75rem;margin:7px}.metric small{color:var(--muted)}.wide{grid-column:span 2}.full{grid-column:1/-1}.chartbox{height:340px;position:relative}.chartbox canvas{width:100%;height:100%;display:block}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--muted);margin:8px 0 0}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.formula{font: .9rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f1f5f8;padding:13px;border-radius:8px;overflow-wrap:anywhere}.btn{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;margin:5px 6px 0 0}.btn.light{background:#e8eff4;color:var(--navy)}ul{padding-left:20px}li{margin:6px 0}.foot{padding:18px 2px;color:var(--muted);font-size:.86rem}.range-wrap{margin:12px 0}.range-wrap label{font-weight:700}.range-wrap input{width:100%;accent-color:var(--blue)}
+    @media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.full{grid-column:1/-1}}@media(max-width:560px){body{padding:12px}.grid{grid-template-columns:1fr}.wide,.full{grid-column:auto}.chartbox{height:285px}header,.card{padding:16px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="tag">Research dashboard · aggregate values</span>
+    <h1>Marriage-Market Trend &amp; Equilibrium Framework</h1>
+    <p class="muted">A transparent presentation of the historical index and future scenario values pasted from the project notebook.</p>
+    <div class="notice"><strong>Important data note:</strong> The historical values, future path, and bounds are reproduced from the supplied notebook snippet and have not been independently source-verified. Future values are therefore labeled as supplied scenarios, not validated ARIMA estimates or a real 2026 forecast. Bounds are not described as 95% intervals because their calculation and coverage were not documented. The snippet claims N = 2,000 but only lists IDs 1–150 in the provided portion; this dashboard omits individual profile rows and does not display caste or merit-based rankings.</div>
+  </header>
+
+  <section class="grid" aria-label="Summary values">
+    <article class="card metric"><span>Latest supplied historical index</span><strong>32.26</strong><small>2023</small></article>
+    <article class="card metric"><span>Supplied 2030 scenario</span><strong>43.25</strong><small>not validated</small></article>
+    <article class="card metric"><span>Supplied 2050 scenario</span><strong>73.22</strong><small>not validated</small></article>
+    <article class="card metric"><span>2023–2050 scenario change</span><strong>+126.9%</strong><small>relative to 2023 value</small></article>
+
+    <article class="card wide">
+      <h2>Historical observations and supplied scenario path</h2>
+      <p class="muted">Historical series: 1999, 2006, 2014, 2023. Scenario path begins in 2030.</p>
+      <div class="chartbox"><canvas id="trend" role="img" aria-label="Line chart showing historical values and supplied scenario path through 2050"></canvas></div>
+      <div class="legend"><span><i class="key" style="background:#5265d8"></i>Historical values supplied</span><span><i class="key" style="background:#13866c"></i>Future scenario values supplied</span></div>
+    </article>
+
+    <article class="card wide">
+      <h2>Supplied future values and range</h2>
+      <p class="muted">The lower and upper values are shown exactly as entered; interval meaning and coverage are unverified.</p>
+      <div class="chartbox"><canvas id="range" role="img" aria-label="Chart of supplied forecast scenario and lower and upper values"></canvas></div>
+      <div class="legend"><span><i class="key" style="background:#dda833"></i>Lower/upper supplied values</span><span><i class="key" style="background:#13866c"></i>Scenario center supplied</span></div>
+    </article>
+
+    <article class="card wide">
+      <h2>General-equilibrium framework: assignment block</h2>
+      <p>The paper in the repository defines feasible aggregate allocations across types. For a solved assignment, one needs type masses and pairwise surplus primitives; the supplied time series alone is not enough to compute this block.</p>
+      <div class="formula">max Σ<sub>i,j</sub> s<sub>ij</sub>(θ) μ<sub>ij</sub><br>subject to Σ<sub>j</sub> μ<sub>ij</sub> ≤ n<sub>i</sub><sup>A</sup>, &nbsp; Σ<sub>i</sub> μ<sub>ij</sub> ≤ n<sub>j</sub><sup>B</sup>, &nbsp; μ<sub>ij</sub> ≥ 0</div>
+      <p class="muted">Aggregate capacity constraints; not individual partner assignment.</p>
+    </article>
+
+    <article class="card wide">
+      <h2>Separate matching scenario calculator</h2>
+      <p>The repository’s browser demo uses a capped Poisson-style matching function to illustrate assumptions about aggregate supply and search access. It is not the numerical solution to the assignment framework above.</p>
+      <div class="formula">M = min(S<sub>A</sub>,S<sub>B</sub>) × [1 − exp(−κ × (1 + λa) × max(S<sub>A</sub>,S<sub>B</sub>))]</div>
+      <a class="btn" href="matching-equilibrium-demo.html">Open matching scenario demo</a>
+      <a class="btn light" href="../papers/marriage_market_equilibrium_framework_2026.pdf">Read framework PDF</a>
+    </article>
+
+    <article class="card full">
+      <h2>Claims deliberately not asserted</h2>
+      <ul>
+        <li>“ARIMA forecast,” “95% confidence interval,” R² = 94.19%, “Crossover Era 2035,” and “Robust” are not independently reproduced here: model code, data provenance, and definitions were not included in the pasted excerpt.</li>
+        <li>The 150 candidate-like rows are omitted. The snippet’s visible row count does not substantiate the stated sample size of 2,000, and individual merit/caste displays are not appropriate for this aggregate dashboard.</li>
+        <li>Higher match counts or model surplus do not by themselves establish welfare, relationship quality, fairness, consent, or stability.</li>
+      </ul>
+    </article>
+  </section>
+  <footer class="foot">Source: values supplied in the project owner’s Colab snippet. Replace with documented, authorized aggregate data and reproducible estimates before making empirical claims. This is a research/teaching dashboard, not individualized advice.</footer>
+</main>
+<script>
+const historical={years:[1999,2006,2014,2023],values:[6.02,11.52,20.39,32.26]};
+const future={years:[2030,2037,2044,2050],center:[43.25,54.10,64.05,73.22],lower:[33.25,44.10,54.05,63.22],upper:[53.25,64.10,74.05,83.22]};
+function drawLine(canvasId, series, opts={}) {
+  const canvas=document.getElementById(canvasId), ctx=canvas.getContext('2d');
+  const box=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,Math.round(box.width*dpr)); canvas.height=Math.max(1,Math.round(box.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=box.width,H=box.height,L=52,R=15,T=18,B=42, plotW=W-L-R,plotH=H-T-B;
+  const all=series.flatMap(s=>s.values.filter(Number.isFinite));
+  let min=opts.min??Math.floor(Math.min(...all)/10)*10, max=opts.max??Math.ceil(Math.max(...all)/10)*10;
+  if(max<=min) max=min+1;
+  const x=i=>L+(series[0].values.length<=1?plotW/2:i*plotW/(series[0].values.length-1));
+  const y=v=>T+(max-v)*plotH/(max-min);
+  ctx.clearRect(0,0,W,H); ctx.font='11px system-ui'; ctx.lineWidth=1;
+  for(let v=min;v<=max+1e-8;v+=opts.tick||20){const yy=y(v);ctx.strokeStyle='#e5ebf0';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(W-R,yy);ctx.stroke();ctx.fillStyle='#66788a';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(String(v),L-8,yy)}
+  ctx.strokeStyle='#aab8c4';ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,H-B);ctx.lineTo(W-R,H-B);ctx.stroke();
+  series.forEach(s=>{
+    ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=s.width||2.5;ctx.setLineDash(s.dash?[6,5]:[]);ctx.beginPath();let started=false;
+    s.values.forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return}if(!started){ctx.moveTo(x(i),y(v));started=true}else ctx.lineTo(x(i),y(v))});ctx.stroke();ctx.setLineDash([]);
+    s.values.forEach((v,i)=>{if(!Number.isFinite(v))return;ctx.beginPath();ctx.arc(x(i),y(v),3.7,0,Math.PI*2);ctx.fill()});
+  });
+  const labels=series[0].labels;ctx.fillStyle='#607487';ctx.textAlign='center';ctx.textBaseline='top';labels.forEach((lab,i)=>ctx.fillText(String(lab),x(i),H-B+10));
+}
+function trendChart(){
+ const years=[...historical.years,...future.years];
+ const hist=[...historical.values,...future.years.map(()=>null)];
+ const proj=[null,null,null,historical.values.at(-1),...future.center];
+ drawLine('trend',[{labels:years,values:hist,color:'#5265d8'},{labels:years,values:proj,color:'#13866c',dash:true}],{min:0,max:100,tick:20});
+}
+function rangeChart(){
+ drawLine('range',[
+  {labels:future.years,values:future.lower,color:'#dda833',dash:true},
+  {labels:future.years,values:future.center,color:'#13866c'},
+  {labels:future.years,values:future.upper,color:'#dda833',dash:true}
+ ],{min:0,max:100,tick:20});
+}
+function render(){trendChart();rangeChart()}
+window.addEventListener('resize',render);render();
+</script>
+</body>
+</html>
