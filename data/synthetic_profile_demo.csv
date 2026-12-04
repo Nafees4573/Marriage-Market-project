@@ -1,0 +1,13 @@
+id,gender,height,religion,caste,mother_tongue,profession,location,country,age_of_marriage
+SYN001,female,5'4\",Hindu,ExampleGroupA,Hindi,Teacher,Example City,Example Country,27
+SYN002,male,5'8\",Hindu,ExampleGroupB,Bengali,Engineer,Example City,Example Country,30
+SYN003,female,5'2\",Christian,ExampleGroupA,Tamil,Healthcare,Example City,Example Country,29
+SYN004,male,5'10\",Muslim,ExampleGroupC,Urdu,Analyst,Example City,Example Country,31
+SYN005,female,5'5\",Jain,ExampleGroupD,Gujarati,Accountant,Example City,Example Country,28
+SYN006,male,5'7\",Sikh,ExampleGroupB,Punjabi,Researcher,Example City,Example Country,32
+SYN007,female,5'3\",Hindu,ExampleGroupC,Marathi,Designer,Example City,Example Country,26
+SYN008,male,5'9\",Christian,ExampleGroupD,Malayalam,Technician,Example City,Example Country,33
+SYN009,female,5'6\",Muslim,ExampleGroupA,Assamese,Consultant,Example City,Example Country,30
+SYN010,male,5'6\",Hindu,ExampleGroupC,Odia,Teacher,Example City,Example Country,29
+SYN011,female,5'1\",Sikh,ExampleGroupB,Kannada,Healthcare,Example City,Example Country,25
+SYN012,male,5'11\",Jain,ExampleGroupD,Telugu,Engineer,Example City,Example Country,34
