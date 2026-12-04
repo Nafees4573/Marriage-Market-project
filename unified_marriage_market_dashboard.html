@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marriage Market Research Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy:#172b45;
+      --blue:#5365d8;
+      --green:#159b76;
+      --gold:#e4ad34;
+      --ink:#263746;
+      --muted:#66788a;
+      --bg:#f3f6f9;
+      --card:#fff;
+      --line:#e1e8ef;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0;
+      padding:24px;
+      background:var(--bg);
+      color:var(--ink);
+      font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    }
+    main { max-width:1180px; margin:auto }
+    header,.card {
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 6px 20px #17324a0a;
+    }
+    header { padding:26px; margin-bottom:18px }
+    h1 { margin:8px 0; color:var(--navy); font-size:clamp(1.7rem,4vw,2.5rem); line-height:1.15 }
+    h2 { margin:0 0 12px; color:var(--navy); font-size:1.15rem }
+    p { margin:8px 0; line-height:1.55 }
+    .tag {
+      display:inline-block;
+      padding:5px 10px;
+      border-radius:20px;
+      background:#e9edff;
+      color:#3e4cac;
+      font-size:.72rem;
+      font-weight:750;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+    .muted { color:var(--muted) }
+    .notice {
+      margin-top:16px;
+      padding:14px 16px;
+      border-left:5px solid var(--gold);
+      border-radius:6px;
+      background:#fff7df;
+      line-height:1.5;
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:16px;
+    }
+    .card { padding:20px; min-width:0 }
+    .metric { text-align:center }
+    .metric .label {
+      color:var(--muted);
+      font-size:.78rem;
+      text-transform:uppercase;
+      font-weight:750;
+      letter-spacing:.035em;
+    }
+    .metric strong {
+      display:block;
+      margin:8px 0 2px;
+      color:var(--blue);
+      font-size:1.8rem;
+    }
+    .metric small { color:var(--muted) }
+    .wide { grid-column:span 2 }
+    .full { grid-column:1/-1 }
+    .chart-wrap { height:340px; position:relative }
+    .formula {
+      padding:14px;
+      border-radius:8px;
+      background:#f2f6fa;
+      color:#173b53;
+      font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+      overflow-wrap:anywhere;
+    }
+    .small { font-size:.88rem }
+    ul { padding-left:20px }
+    li { margin:6px 0 }
+    footer { padding:20px 2px; color:var(--muted); font-size:.86rem }
+    @media(max-width:850px) {
+      .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .full { grid-column:1/-1 }
+    }
+    @media(max-width:560px) {
+      body { padding:12px }
+      .grid { grid-template-columns:1fr }
+      .wide,.full { grid-column:auto }
+      .chart-wrap { height:290px }
+      header,.card { padding:17px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="tag">Marriage-market research · supplied scenario data</span>
+    <h1>Equilibrium Framework &amp; Long-Run Trend</h1>
+    <p class="muted">
+      A privacy-conscious view of the aggregate historical series and future
+      values supplied in the Colab snippet.
+    </p>
+    <div class="notice">
+      <strong>Data and method check:</strong> The pasted code reports N = 2,000,
+      but only profile IDs 1–150 are shown in the provided excerpt. The future
+      values and bounds are hard-coded in that snippet; the excerpt does not
+      establish that they were estimated by ARIMA or that the bounds have
+      95% coverage. These are therefore shown as supplied scenarios, not
+      verified estimates. Individual records are not displayed or scored.
+    </div>
+  </header>
+
+  <section class="grid" aria-label="Summary metrics">
+    <article class="card metric">
+      <div class="label">Latest historical point</div>
+      <strong>32.26</strong>
+      <small>2023 supplied index</small>
+    </article>
+    <article class="card metric">
+      <div class="label">2050 supplied projection</div>
+      <strong>73.22</strong>
+      <small>scenario value, not validated</small>
+    </article>
+    <article class="card metric">
+      <div class="label">Change, 2023–2050</div>
+      <strong>+40.96</strong>
+      <small>about +126.9% of 2023 value</small>
+    </article>
+    <article class="card metric">
+      <div class="label">Profile excerpt</div>
+      <strong>150</strong>
+      <small>IDs shown; N = 2,000 claim unverified</small>
+    </article>
+
+    <article class="card wide">
+      <h2>Historical series and supplied projection</h2>
+      <p class="muted small">
+        Historical values and projection points are reproduced from your
+        snippet. The shaded region is the supplied lower/upper range; its
+        statistical interpretation has not been verified.
+      </p>
+      <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
+    </article>
+
+    <article class="card wide">
+      <h2>Projection values and bounds</h2>
+      <p class="muted small">
+        Values are labeled as supplied, not as confirmed ARIMA estimates or a
+        validated 95% confidence interval.
+      </p>
+      <div class="chart-wrap"><canvas id="boundsChart"></canvas></div>
+    </article>
+
+    <article class="card">
+      <h2>Equilibrium framework</h2>
+      <p>
+        The repository’s theoretical framework describes aggregate assignments
+        subject to capacity constraints. A full numerical assignment solution
+        requires type masses and match-surplus inputs; those are not supplied
+        in the forecast series shown above.
+      </p>
+      <div class="formula">
+        max Σ<sub>i,j</sub> s<sub>ij</sub> μ<sub>ij</sub><br>
+        subject to aggregate capacity constraints
+      </div>
+      <p class="muted small">
+        This chart does not solve the assignment model or a full economy-wide
+        equilibrium.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2>Separate matching-demo equation</h2>
+      <div class="formula">
+        M = min(S<sub>A</sub>, S<sub>B</sub>) ×
+        [1 − exp(−κ × (1 + λa) × max(S<sub>A</sub>, S<sub>B</sub>))]
+      </div>
+      <p>
+        This is the repository’s stylized aggregate matching scenario. Its
+        inputs are hypothetical and separate from the time-series values on
+        this page.
+      </p>
+      <p class="muted small">
+        The assumed AI-access change is not a causal estimate.
+      </p>
+    </article>
+
+    <article class="card full">
+      <h2>Interpretation and responsible use</h2>
+      <ul>
+        <li>The 2030–2050 values are shown as user-supplied projections; the snippet alone does not document how they were generated.</li>
+        <li>The supplied bounds should not be called a 95% confidence interval without a documented method and validated coverage.</li>
+        <li>The “R² 94.19%,” “Crossover Era 2035,” and “Robust” claims are omitted because their calculations and definitions were not included.</li>
+        <li>Aggregate outputs do not establish welfare, stability, fairness, consent, or relationship quality.</li>
+        <li>This dashboard does not rank people, infer compatibility, or display individual-level profile data.</li>
+      </ul>
+    </article>
+  </section>
+
+  <footer>
+    Source: values pasted by the repository owner in this conversation.
+    Replace them with documented, reproducible outputs and cite the data,
+    estimation procedure, uncertainty method, and definitions before making
+    empirical claims.
+  </footer>
+</main>
+
+<script>
+const series = {
+  historicalYears: [1999, 2006, 2014, 2023],
+  historical: [6.02, 11.52, 20.39, 32.26],
+  years: [2030, 2037, 2044, 2050],
+  mean: [43.25, 54.10, 64.05, 73.22],
+  lower: [33.25, 44.10, 54.05, 63.22],
+  upper: [53.25, 64.10, 74.05, 83.22]
+};
+
+const labels = [...series.historicalYears, ...series.years];
+
+// Build series with a bridge from the last historical observation to the
+// first supplied projection. These are visualized values, not re-estimated.
+const historicalLine = [...series.historical, null, null, null, null];
+const projectedLine = [null, null, null, series.historical[3], ...series.mean];
+const lowerLine = [null, null, null, series.historical[3], ...series.lower];
+const upperLine = [null, null, null, series.historical[3], ...series.upper];
+
+new Chart(document.getElementById("forecastChart"), {
+  type: "line",
+  data: {
+    labels,
+    datasets: [
+      {
+        label: "Historical values (supplied)",
+        data: historicalLine,
+        borderColor: "#5365d8",
+        backgroundColor: "#5365d8",
+        pointRadius: 5,
+        tension: 0.15
+      },
+      {
+        label: "Future values (supplied scenario)",
+        data: projectedLine,
+        borderColor: "#159b76",
+        backgroundColor: "#159b76",
+        borderDash: [7, 5],
+        pointRadius: 5,
+        tension: 0.15
+      },
+      {
+        label: "Supplied upper bound (coverage unverified)",
+        data: upperLine,
+        borderColor: "rgba(21,155,118,.35)",
+        backgroundColor: "rgba(21,155,118,.10)",
+        pointRadius: 0,
+        fill: "+1",
+        tension: 0.15
+      },
+      {
+        label: "Supplied lower bound (coverage unverified)",
+        data: lowerLine,
+        borderColor: "rgba(21,155,118,.35)",
+        backgroundColor: "rgba(21,155,118,.10)",
+        pointRadius: 0,
+        fill: false,
+        tension: 0.15
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: context => context.dataset.label + ": " +
+            (context.raw == null ? "—" : Number(context.raw).toFixed(2))
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: "Year" } },
+      y: { title: { display: true, text: "Supplied index" } }
+    }
+  }
+});
+
+new Chart(document.getElementById("boundsChart"), {
+  type: "bar",
+  data: {
+    labels: series.years.map(String),
+    datasets: [
+      {
+        label: "Lower supplied bound",
+        data: series.lower,
+        backgroundColor: "rgba(83,101,216,.40)",
+        borderColor: "#5365d8",
+        borderWidth: 1
+      },
+      {
+        label: "Supplied projection value",
+        data: series.mean,
+        backgroundColor: "#159b76",
+        borderColor: "#11795e",
+        borderWidth: 1
+      },
+      {
+        label: "Upper supplied bound",
+        data: series.upper,
+        backgroundColor: "rgba(228,173,52,.65)",
+        borderColor: "#c58d16",
+        borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: context => context.dataset.label + ": " +
+            Number(context.raw).toFixed(2)
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: "Projection year" } },
+      y: { beginAtZero: true, title: { display: true, text: "Supplied index" } }
+    }
+  }
+});
+</script>
+</body>
+</html>
