@@ -1,0 +1,100 @@
+"""
+Reds panel regression + Random Forest forecasting
+Matrimonial market database  (Python replication of the Stata do-file)
+
+Requirements: pip install pandas numpy openpyxl statsmodels scikit-learn matplotlib linearmodels
+"""
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score, mean_squared_error
+
+# ----------------------------- SETTINGS --------------------------------------
+DATA_FILE = "Comprehensive_Marriage_Market_Database.xlsx"
+PANEL_SHEET = "Reds_Panel_Frictions"
+Y = "match_surplus_payoff"
+X = ["capability_score", "caste_hurdle", "ai_assistance_fidelity"]
+
+RF_SHEET = "Marriage_Market"            # <-- CHANGE to your sheet name
+RF_TARGET = "outcome_var"               # <-- CHANGE to your target variable
+RF_FEATURES = ["family_wealth_inr", "has_younger_sister",
+               "groom_quality", "dowry_required_inr"]
+SEED = 42
+
+print("=== Loading Multi-Sheet Matrimonial Database ===")
+sheets = pd.read_excel(DATA_FILE, sheet_name=None)
+print({k: v.shape for k, v in sheets.items()})
+
+# ------------------------ 1. PANEL REGRESSIONS --------------------------------
+print("\n=== STATA REPLICATION: REDS PANEL REGRESSION ===")
+df = sheets[PANEL_SHEET].dropna(subset=[Y] + X + ["household_id", "year"]).copy()
+Xmat = sm.add_constant(df[X])
+
+# (M1) Pooled OLS, robust SE   ~ regress y x, vce(robust)
+m1 = sm.OLS(df[Y], Xmat).fit(cov_type="HC1")
+print(m1.summary().tables[1])
+
+# (M2) Pooled OLS, clustered by household   ~ vce(cluster household_id)
+m2 = sm.OLS(df[Y], Xmat).fit(cov_type="cluster",
+                             cov_kwds={"groups": df["household_id"]})
+print("\n--- Clustered SEs (household) ---")
+print(m2.summary().tables[1])
+
+# (M3-M5) Panel models with linearmodels  ~ xtreg re / fe
+try:
+    from linearmodels.panel import PanelOLS, RandomEffects
+    p = df.set_index(["household_id", "year"])
+    fe = PanelOLS(p[Y], p[X], entity_effects=True).fit(cov_type="clustered",
+                                                        cluster_entity=True)
+    re = RandomEffects(p[Y], sm.add_constant(p[X])).fit(cov_type="clustered",
+                                                         cluster_entity=True)
+    twfe = PanelOLS(p[Y], p[X], entity_effects=True,
+                    time_effects=True).fit(cov_type="clustered", cluster_entity=True)
+    print("\n--- Household FE ---");  print(fe.summary.tables[1])
+    print("\n--- Random Effects ---"); print(re.summary.tables[1])
+    print("\n--- Two-way FE ---");     print(twfe.summary.tables[1])
+except ImportError:
+    print("\n(pip install linearmodels to run FE / RE / TWFE models)")
+
+# Diagnostics
+from statsmodels.stats.diagnostic import het_breuschpagan
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+bp = het_breuschpagan(m1.resid, Xmat)
+print(f"\nBreusch-Pagan LM p-value: {bp[1]:.4f}")
+vif = pd.Series([variance_inflation_factor(Xmat.values, i)
+                 for i in range(1, Xmat.shape[1])], index=X)
+print("VIF:\n", vif.round(2))
+
+# Standardised (beta) coefficients
+z = (df[[Y] + X] - df[[Y] + X].mean()) / df[[Y] + X].std()
+mb = sm.OLS(z[Y], z[X]).fit(cov_type="HC1")
+print("\nStandardised betas:\n", mb.params.round(3))
+
+# ------------------------ 2. RANDOM FOREST ------------------------------------
+print("\n=== MACHINE LEARNING FORECASTING: RANDOM FOREST REGRESSOR ===")
+rf_df = sheets[RF_SHEET].dropna(subset=RF_FEATURES + [RF_TARGET])
+Xtr, Xte, ytr, yte = train_test_split(rf_df[RF_FEATURES], rf_df[RF_TARGET],
+                                      test_size=0.2, random_state=SEED)
+rf = RandomForestRegressor(n_estimators=500, random_state=SEED, n_jobs=-1)
+rf.fit(Xtr, ytr)
+pred = rf.predict(Xte)
+print(f"Model R-squared (R²): {r2_score(yte, pred):.4f}")
+print(f"Mean Squared Error (MSE): {mean_squared_error(yte, pred):.4f}")
+
+imp = (pd.DataFrame({"Feature": RF_FEATURES, "Gini_Importance": rf.feature_importances_})
+         .sort_values("Gini_Importance", ascending=False))
+print("\n--- Feature Importance Breakdown ---")
+print(imp.to_string(index=False))
+
+# Permutation importance (less biased than Gini)
+from sklearn.inspection import permutation_importance
+pi = permutation_importance(rf, Xte, yte, n_repeats=20, random_state=SEED)
+print("\nPermutation importance:\n",
+      pd.Series(pi.importances_mean, index=RF_FEATURES).sort_values(ascending=False).round(4))
+
+imp.sort_values("Gini_Importance").plot.barh(x="Feature", y="Gini_Importance", legend=False)
+plt.title("Random Forest feature importance"); plt.tight_layout()
+plt.savefig("rf_importance.png", dpi=200)
