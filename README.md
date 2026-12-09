@@ -46,3 +46,38 @@ The script only reports whether it found a statistically detectable linear trend
 ## Responsible use
 
 Use lawful, representative, appropriately aggregated data; document its source and limitations; check privacy and subgroup impacts; and have domain experts review interpretations. Do not infer an individual's desirability, compatibility, or future behavior from demographic aggregates.
+
+
+
+
+
+
+
+README.md
+💍 Matrimonial Search Frictions & Causal Identification
+This repository provides a unified structural and empirical treatment of South Asian marriage markets under Transferable Utility (TU) and Asymmetric Information, integrating classical game-theoretic matching models with robust causal inference pipelines.
+
+🧬 Variable Registry
+Variable Name	Data Type	Specification	Description
+husband_id / wife_id	Integer	Entity Index	Unique identifiers for matched partners in the bipartite assignment matrix.
+husband_capability / wife_capability	Float ( 𝑄 )	Latent Quality	Continuous, unobserved capability scores (academic merit, physical fitness, or intelligence).
+caste_mismatch	Binary (0/1)	Traditional Hurdle	Social proxy signal bottleneck; equals  1  if matching across distinct caste groups,  0  otherwise.
+dowry_required_inr	Float	Search Friction	Stated resource transfer requirement acting as a matching entry barrier.
+has_younger_sister	Binary (0/1)	Sibling Drag	Exogenous competitor indicator inducing resource constraint dilution.
+joint_payoff_surplus	Float ( 𝑌 )	Equilibrium Output	Realized matrimonial surplus value representing stable core utility.
+ai_assistance_fidelity	Float ( 𝐹 )	Policy Treatment	Precision of platform recommendation filters (clearing Gumbel search noise).
+🏛️ Econometric Specifications
+1. Difference-in-Differences (DiD) Structural Break Model
+Controls for unobserved time-invariant household heterogeneity ( 𝜇𝑖 ) to isolate the treatment effect of AI-assisted matching platforms:
+
+𝑌𝑖𝑡=𝛼+𝛽1Treated𝑖+𝛽2Post𝑡+𝛿(Treated𝑖×Post𝑡)+𝐗′𝐢𝐭𝚯+𝜇𝑖+𝜖𝑖𝑡 
+
+2. Probit Latent Utility of Match Consideration
+Determines probability of considering proposals under traditional caste-signaling constraints:
+
+𝑃(Consider𝑖𝑗=1)=Φ(𝛽0+𝛽1SameCaste𝑖𝑗+𝛽2Education𝑗+𝜖𝑖𝑗) 
+
+3. Double Machine Learning (DML) Treatment Forecasting
+Purges high-dimensional baseline confounders ( 𝑋 ) to estimate the heterogeneous treatment effect (CATE) of algorithmic sorting:
+
+𝑌=𝜃0(𝑋)⋅𝑇+𝑔0(𝑋)+𝜖,where 𝔼[𝜖∣𝑇,𝑋]=0
